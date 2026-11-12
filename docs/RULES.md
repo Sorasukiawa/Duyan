@@ -96,4 +96,4 @@
 3. `python3 build.py --strict` 没有报错，最后一行是「系统渲染核对通过」。轮廓检查要十几分钟；画字途中可以先跑 `python3 tools/structure.py`（几秒），查字面、重心、间距和减细档位。
 4. `python3 tools/proof.py 输出.png 新字…` 看节点；打开小样页，用系统渲染放大到几百像素看一遍，再看正文字号。
 5. `python3 tools/similarity.py` 通过，报出来的单字看过。
-6. 更新字数和版本：README、README.en、小样页（字表、部件表、「现在的状态」）、`brand/cover.html`、`build.py` 的版本号，DESIGN.md 补上新文件和新笔画。
+6. 更新字数和版本：README、README.en、小样页（字表、部件表、「现在的状态」）、`brand/cover.html`、`build.py` 的版本号和 `VERSION_DATE`，DESIGN.md 补上新文件和新笔画。

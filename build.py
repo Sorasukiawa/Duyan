@@ -6,11 +6,14 @@
 出字体后在 macOS 上再用 tools/render_check.py 核对系统渲染。
 """
 import argparse
+import calendar
 import os
 import sys
+import time
 
 from fontTools.agl import UV2AGL
 from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.timeTools import timestampSinceEpoch
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 
@@ -22,6 +25,16 @@ from check import check  # noqa: E402
 
 UPM = 1000
 VERSION = "0.013"           # 0.13 版；name 表和 head 表的版本号都从这里来
+VERSION_DATE = "2026-10-27"  # 这一版的日期，写进 head 表的创建和修改时间；改版本号时一起改
+
+
+def font_timestamp():
+    """head 表的创建、修改时间。不用构建当时的时间，字形没变时两次构建出的字体逐字节相同。
+    设了 SOURCE_DATE_EPOCH（可复现构建的通用约定，单位秒）就用它，没设就用 VERSION_DATE 当天 0 点（UTC）。"""
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if epoch is None:
+        epoch = calendar.timegm(time.strptime(VERSION_DATE, "%Y-%m-%d"))
+    return timestampSinceEpoch(int(epoch))
 
 
 def glyph_name(ch):
@@ -101,7 +114,8 @@ def main():
                 sxHeight=540, sCapHeight=720, achVendID="NONE", fsType=0, fsSelection=0x40)
     fb.font["OS/2"].recalcCodePageRanges(fb.font)
     fb.font["OS/2"].ulCodePageRange1 |= 1 << 18
-    fb.updateHead(fontRevision=float(VERSION))
+    stamp = font_timestamp()
+    fb.updateHead(fontRevision=float(VERSION), created=stamp, modified=stamp)
     fb.setupPost(underlinePosition=-110, underlineThickness=50)
     fea, kerned = kern_feature(table)
     fb.addOpenTypeFeatures(fea)
